@@ -14,7 +14,7 @@
   3. Full-video duplicate leakage & Idea-A class-aware NMS guard (`IoU >= 0.65`) cost (`0.09 ms/frame`)
 - `outputs/` — annotated detection JPEGs, `vtest_yolov10n_live.mp4`, `results.json`, `video_results.json`
 - `figures/` — NeurIPS 2024 paper figures + custom local benchmark plots (incl. `exp_video_live.png`)
-- `YOLOv10_NeurIPS2024_Presentation.pptx` — 27-slide skeleton matching `_README FIRST.docx` (replace `[Nume Student 1]` / `[Nume Student 2]` and personalize text in your own words per syllabus rule!)
+- `YOLOv10_NeurIPS2024_Presentation.pptx` — 28-slide presentation (Coman Ioan Alexandru & Predescu Andrei), including the 8 Feature Stages breakdown and Exp 4 live video benchmark
 - `QA_CHEATSHEET.md` — concise 30-min split & Q&A prep
 
 ## Run
