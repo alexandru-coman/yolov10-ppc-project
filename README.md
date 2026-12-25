@@ -1,26 +1,37 @@
-# YOLOv10 (NeurIPS 2024) — Minimal FMI PPC Project
+# YOLOv10 on CPU: NMS-free detection and parallel scaling
 
-- **Paper:** *YOLOv10: Real-Time End-to-End Object Detection* ([arXiv:2405.14458](https://arxiv.org/abs/2405.14458), NeurIPS 2024)
-- **Official Repo:** [github.com/THU-MIG/yolov10](https://github.com/THU-MIG/yolov10) (ONNX `v1.1`)
+ONNX Runtime experiments on [YOLOv10](https://arxiv.org/abs/2405.14458) (NeurIPS 2024), measuring how end-to-end detection without NMS scales on a multi-core CPU.
+University project for a parallel computing course (FMI, University of Bucharest), by Coman Ioan Alexandru and Predescu Andrei.
 
-## Minimal Files
-- `run_experiment.py` — 118-line ONNXRuntime + OpenCV experiment (auto-downloads `models/` & `assets/` if missing):
-  1. End-to-end `[1, 300, 6]` NMS-free inference (`yolov10n.onnx`, `yolov10s.onnx`) + optional NMS check
-  2. Preprocessing ablation: naive `stretch` vs aspect-preserving `letterbox`
-  3. Parallel CPU scaling (`1, 2, 4, 8, 12` threads) vs $O(k^2)$ legacy `NMSBoxes` overhead
-- `run_video_experiment.py` — live video / real stream experiment on OpenCV `vtest.avi` (auto-downloaded if missing) or webcam (`--source 0`):
-  1. Intra-op CPU thread scaling (`1, 4, 8, 12` threads) vs 30 FPS real-time budget
-  2. PPC execution modes: sync loop vs 3-stage async pipeline vs multi-worker pool (`2x4T`, `4x2T`, `4x4T`)
-  3. Full-video duplicate leakage & Idea-A class-aware NMS guard (`IoU >= 0.65`) cost (`0.09 ms/frame`)
-- `outputs/` — annotated detection JPEGs, `vtest_yolov10n_live.mp4`, `results.json`, `video_results.json`
-- `figures/` — NeurIPS 2024 paper figures + custom local benchmark plots (incl. `exp_video_live.png`)
-- `YOLOv10_NeurIPS2024_Presentation.pptx` — 28-slide presentation (Coman Ioan Alexandru & Predescu Andrei), including the 8 Feature Stages breakdown and Exp 4 live video benchmark
-- `QA_CHEATSHEET.md` — concise 30-min split & Q&A prep
+## Results
+
+Measured on a Ryzen 7 9800X3D (8 cores, 16 threads), CPU only.
+
+- **Real-time video:** YOLOv10-N runs at 29 FPS on 1 thread and 79 FPS on 8 threads.
+- **Parallel modes:** a pool of 4 workers with 4 threads each reaches 125 FPS. A pool of 2 workers with 4 threads reaches 107 FPS at a lower latency (18 ms median).
+- **Thread scaling:** on still images, 12 threads give a 3.3x speedup for YOLOv10-N and 4.3x for the larger YOLOv10-S.
+- **Duplicate boxes:** on a crowded street video, 7.3% of YOLOv10-N detections are still duplicates. A class-aware NMS check (IoU >= 0.65) removes them for about 0.09 ms per frame.
+
+![Video benchmark: thread scaling, throughput and latency, duplicate removal](figures/exp_video_live.png)
+
+![CPU thread scaling and the cost of classic NMS](figures/exp_threads.png)
+
+![Stretch and letterbox preprocessing compared](figures/exp_detections.png)
+
+## Files
+
+- `run_experiment.py`: image detection, stretch and letterbox preprocessing, thread scaling, NMS cost
+- `run_video_experiment.py`: video benchmark with synchronous, async pipeline and worker pool modes, plus live webcam
+- `outputs/`: raw benchmark numbers as JSON
+- `YOLOv10_NeurIPS2024_Presentation.pptx`: project presentation
 
 ## Run
+
+Models and sample media are downloaded on first run.
+
 ```bash
+pip install -r requirements.txt
 python run_experiment.py
-python run_video_experiment.py               # offline video benchmark (vtest.avi) + annotated MP4
-python run_video_experiment.py --source 0    # interactive live webcam (q=quit, l=letterbox, g=guard)
+python run_video_experiment.py
+python run_video_experiment.py --source 0    # webcam (q = quit)
 ```
-Requires only `opencv-python`, `numpy`, `onnxruntime` (CPU).

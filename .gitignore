@@ -1,4 +1,7 @@
-models/*.onnx
+models/
+assets/
+outputs/*.jpg
+outputs/*.mp4
 __pycache__/
 *.pyc
 ~$*
