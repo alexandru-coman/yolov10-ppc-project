@@ -35,3 +35,7 @@ python run_experiment.py
 python run_video_experiment.py
 python run_video_experiment.py --source 0    # webcam (q = quit)
 ```
+
+## License
+
+[MIT](./LICENSE) for the code in this repo. The YOLOv10 models come from [THU-MIG/yolov10](https://github.com/THU-MIG/yolov10) and keep their own license.
